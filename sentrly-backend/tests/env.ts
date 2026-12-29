@@ -1,0 +1,10 @@
+process.env.NODE_ENV = 'test';
+process.env.MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/sentrly-test';
+process.env.JWT_ACCESS_SECRET = process.env.JWT_ACCESS_SECRET || 'test-access-secret-0123456789-0123456789-0123456789';
+process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || 'test-refresh-secret-0123456789-0123456789-0123456789';
+process.env.ACCESS_TOKEN_TTL = '15m';
+process.env.REFRESH_TOKEN_TTL_DAYS = '7';
+process.env.BCRYPT_ROUNDS = '4';
+process.env.QUEUE_DRIVER = 'inline';
+process.env.QUEUE_MAX_ATTEMPTS = '3';
+process.env.QUEUE_RETRY_DELAY_MS = '0';
