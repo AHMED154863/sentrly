@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth.guard';
+import { roleGuard } from './core/role.guard';
 import { DashboardLayout } from './layouts/dashboard-layout';
 
 /**
@@ -7,7 +8,9 @@ import { DashboardLayout } from './layouts/dashboard-layout';
  * loaded through loadChildren so nothing from one feature ships with another.
  *
  * Guards live here, not in the feature files: the authenticated shell carries
- * authGuard once, and everything inside it inherits that check.
+ * authGuard once, and each feature carries roleGuard(area) so a role that cannot
+ * use a screen never sees it render. The backend still authorises every request;
+ * these guards only stop the UI from offering locked doors.
  */
 export const routes: Routes = [
   {
@@ -22,24 +25,34 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
         path: 'dashboard',
+        canActivate: [roleGuard('dashboard')],
         loadChildren: () => import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
       },
       {
         path: 'students',
+        canActivate: [roleGuard('students')],
         loadChildren: () => import('./features/students/students.routes').then((m) => m.STUDENTS_ROUTES),
       },
       {
         path: 'attendance',
+        canActivate: [roleGuard('attendance')],
         loadChildren: () => import('./features/attendance/attendance.routes').then((m) => m.ATTENDANCE_ROUTES),
       },
       {
         path: 'finance',
+        canActivate: [roleGuard('finance')],
         loadChildren: () => import('./features/finance/finance.routes').then((m) => m.FINANCE_ROUTES),
       },
       {
         path: 'notifications',
+        canActivate: [roleGuard('notifications')],
         loadChildren: () =>
           import('./features/notifications/notifications.routes').then((m) => m.NOTIFICATIONS_ROUTES),
+      },
+      {
+        path: 'not-allowed',
+        loadComponent: () => import('./shared/not-allowed/not-allowed').then((m) => m.NotAllowedPage),
+        title: 'مش مسموح — سنترلي',
       },
     ],
   },

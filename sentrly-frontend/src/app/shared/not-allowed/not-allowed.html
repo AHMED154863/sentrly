@@ -1,0 +1,18 @@
+<section class="not-allowed">
+  <h1>الشاشة دي مش متاحة لدورك</h1>
+  <p>
+    إنت داخل بصلاحية <strong>{{ roleLabel() }}</strong>، والشاشة اللي حاولت تفتحها محتاجة صلاحية تانية.
+    مفيش حاجة اتغيرت في بياناتك، والطلب اترفض من السيرفر قبل ما أي حاجة تتحفظ.
+  </p>
+
+  @if (allowedAreas().length > 0) {
+    <p class="muted">تقدر تروح لواحدة من الشاشات دي:</p>
+    <div class="links">
+      @for (item of allowedAreas(); track item.area) {
+        <a class="btn" [routerLink]="'/' + item.area">{{ item.label }}</a>
+      }
+    </div>
+  } @else {
+    <p class="muted">حسابك مش مربوط بمركز، فمفيش شاشات مركز متاحة. كلّم صاحب المركز أو إدارة المنصة.</p>
+  }
+</section>

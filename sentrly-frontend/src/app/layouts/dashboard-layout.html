@@ -9,11 +9,9 @@
         </div>
 
         <nav>
-          <a routerLink="/dashboard" routerLinkActive="active">لوحة المركز</a>
-          <a routerLink="/students" routerLinkActive="active">الطلاب</a>
-          <a routerLink="/attendance" routerLinkActive="active">الحضور</a>
-          <a routerLink="/finance" routerLinkActive="active">الحسابات</a>
-          <a routerLink="/notifications" routerLinkActive="active">الإشعارات</a>
+          @for (item of navItems(); track item.path) {
+            <a [routerLink]="item.path" routerLinkActive="active">{{ item.label }}</a>
+          }
           <a routerLink="/centres" routerLinkActive="active">دليل المراكز</a>
         </nav>
 
