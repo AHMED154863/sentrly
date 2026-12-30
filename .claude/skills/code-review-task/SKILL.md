@@ -49,7 +49,16 @@ Write the result to `docs/tasks/<task>/REVIEW.md` with two lists: **لازم ي�
 - No phone number, parent name or child data in logs.
 - SMS and WhatsApp still require an active consent row.
 
-### 6. الاختبارات والاتساق
+### 6. شكل مكوّنات Angular (blocking)
+
+- أي مكوّن فيه `template:` أو `styles:` جوه ملف `.ts` → blocking. المكوّن لازم يكون **أربع ملفات**:
+  `<name>.ts` + `<name>.html` + `<name>.scss` + `<name>.spec.ts`، والـ decorator بيشاور عليهم بـ
+  `templateUrl` و`styleUrls`. ده الشكل اللي Angular بيولّده وده المطلوب في المشروع.
+- أي مكوّن من غير `<name>.spec.ts` → blocking، حتى لو الاختبار بسيط (`should be defined`).
+- الـ HTML مالوش ستايلات inline (`style="..."`) غير لازمة، والستايل في `.scss` بتاع المكوّن أو
+  `styles.scss` العام.
+
+### 7. الاختبارات والاتساق
 
 - The tests the plan promised exist and assert the behaviour, not the status code alone.
 - Arabic strings in the API messages, Arabic + RTL in the UI.

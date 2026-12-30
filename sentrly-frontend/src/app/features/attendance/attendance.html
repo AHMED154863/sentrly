@@ -1,0 +1,75 @@
+    <header class="page-head">
+      <div>
+        <h1>تسجيل الحضور</h1>
+        <p>امسح كارت الطالب، أو اكتب كود الـ QR لو الكاميرا مش متاحة</p>
+      </div>
+      <span class="chip" [class.offline]="!online()">{{ online() ? 'متصل' : 'أوفلاين — بيتخزن محليًا' }}</span>
+    </header>
+
+    <section class="card">
+      <div class="row">
+        <label class="field">
+          <span>المجموعة</span>
+          <select [ngModel]="selectedGroup()" (ngModelChange)="selectedGroup.set($event)">
+            @for (group of groups(); track group._id) {
+              <option [value]="group._id">{{ group.name }}</option>
+            }
+          </select>
+        </label>
+        <button class="btn primary" type="button" (click)="startSession()" [disabled]="!selectedGroup()">
+          بدء حصة الآن
+        </button>
+        <div class="session">
+          <span class="muted">الحصة الحالية</span>
+          <code>{{ sessionId() || '—' }}</code>
+        </div>
+      </div>
+
+      <div class="scanner">
+        <div id="qr-reader" class="reader"></div>
+        <div class="manual">
+          <label class="field">
+            <span>كود الـ QR</span>
+            <input name="token" [(ngModel)]="manualToken" placeholder="الصق كود الكارت" />
+          </label>
+          <button class="btn" type="button" (click)="scanManual()" [disabled]="!sessionId()">تسجيل</button>
+          <button class="btn ghost" type="button" (click)="toggleCamera()">
+            {{ cameraOn() ? 'إيقاف الكاميرا' : 'تشغيل الكاميرا' }}
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>آخر النتائج</h2>
+        <ul class="log">
+          @for (entry of log(); track entry.at + entry.label) {
+            <li [class]="entry.outcome">
+              <strong>{{ entry.label }}</strong>
+              <span>{{ outcomeLabel(entry.outcome) }}</span>
+              <small>{{ entry.at }}</small>
+            </li>
+          } @empty {
+            <li class="muted">لسه مفيش مسح.</li>
+          }
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2>عمليات في الانتظار ({{ pendingCount() }})</h2>
+        <p class="muted">بتتخزن في IndexedDB وبتروح للسيرفر لما الاتصال يرجع.</p>
+        <button class="btn primary" type="button" (click)="syncNow()" [disabled]="pendingCount() === 0">
+          مزامنة الآن
+        </button>
+        <ul class="log">
+          @for (scan of pending(); track scan.id) {
+            <li class="pending">
+              <strong>{{ scan.qrToken.slice(0, 8) }}…</strong>
+              <span>{{ scan.scannedAt }}</span>
+            </li>
+          }
+        </ul>
+      </article>
+    </section>
+  

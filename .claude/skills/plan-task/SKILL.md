@@ -25,7 +25,9 @@ Read, in this order, and only what the task needs:
 Short enough to read in two minutes. Exactly these sections:
 
 - **الهدف** — one paragraph: what becomes true when this task is done, in user terms.
-- **نطاق** — the endpoints, modules and files it will touch (real paths).
+- **نطاق** — the endpoints, modules and files it will touch (real paths). Every Angular component the
+  task adds is listed as **four files** (`.ts`, `.html`, `.scss`, `.spec.ts`) with `templateUrl` and
+  `styleUrls`. A plan that names a component as one `.ts` file with an inline template is incomplete.
 - **أشكال البيانات** — the Mongo documents and the request/response bodies, with types. Money is
   `number` in **piastres** (integer). Never `isPaid`; balances are derived.
 - **قواعد لازم تتنفذ** — which of the project rules apply here, named explicitly:
@@ -40,6 +42,8 @@ Short enough to read in two minutes. Exactly these sections:
 ## Rules for the plan itself
 
 - No code in the plan beyond type shapes and the shape of a request body.
+- Components: four files each, always. No inline `template:` or `styles:` in the plan, and no
+  component without a spec file.
 - Every file you name must exist or be created by this task; do not name files "for later".
 - If the task needs a decision that only the owner can make (money, a new dependency, a schema
   migration), write it as an open question at the end and stop before implementing.

@@ -1,0 +1,26 @@
+    <header class="page-head">
+      <div>
+        <h1>مراكز قريبة منك</h1>
+        <p>ابحث عن مركز دروس حسب الموقع، مع المسافة</p>
+      </div>
+      <button class="btn primary" type="button" (click)="useMyLocation()">استخدم موقعي</button>
+    </header>
+
+    <div class="layout">
+      <div id="map" class="map"></div>
+
+      <ul class="results">
+        @for (centre of centres(); track centre._id) {
+          <li class="card">
+            <a [routerLink]="['/centres', centre._id]">{{ centre.name }}</a>
+            <p class="muted">{{ centre.address }}</p>
+            @if (centre.distanceMeters !== undefined) {
+              <span class="chip">{{ centre.distanceMeters / 1000 | number: '1.1-1' }} كم</span>
+            }
+          </li>
+        } @empty {
+          <li class="muted">لا يوجد مراكز منشورة في النطاق ده.</li>
+        }
+      </ul>
+    </div>
+  

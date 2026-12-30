@@ -1,0 +1,47 @@
+      .toolbar {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .chips {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 14px;
+        flex-wrap: wrap;
+      }
+      .chip.ok {
+        background: #e6f4ea;
+        color: #0f7b3f;
+      }
+      .chip.bad {
+        background: #fdecea;
+        color: #b42318;
+      }
+      .actions {
+        display: flex;
+        gap: 6px;
+      }
+      .attempts {
+        list-style: none;
+        padding: 0;
+        margin: 12px 0 0;
+        display: grid;
+        gap: 8px;
+      }
+      .attempts li {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 4px;
+        background: #f5f7fb;
+        border-radius: 10px;
+        padding: 8px 10px;
+      }
+      .attempts li small {
+        grid-column: 1 / -1;
+        color: #7a869c;
+      }
+      .attempts li.bad strong,
+      .err {
+        color: #b42318;
+      }
+    

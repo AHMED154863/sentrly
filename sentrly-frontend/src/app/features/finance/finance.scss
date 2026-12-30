@@ -1,0 +1,28 @@
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+      .stat strong {
+        display: block;
+        font-size: 24px;
+        margin-top: 6px;
+      }
+      .stat.warn strong,
+      .danger {
+        color: #b42318;
+      }
+      .pay {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .pay input {
+        width: 90px;
+      }
+      .message {
+        margin-top: 10px;
+        color: #0f7b3f;
+      }
+    

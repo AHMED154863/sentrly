@@ -1,0 +1,14 @@
+    <a class="back" routerLink="/centres">← رجوع للدليل</a>
+
+    @if (centre(); as centre) {
+      <article class="card">
+        <h1>{{ centre.name }}</h1>
+        <p class="muted">{{ centre.address }}</p>
+        <p class="muted">
+          بيانات الاتصال تظهر للمراكز المسجلة فقط. للحجز، تواصل مع المركز مباشرة من صفحته بعد تسجيل الدخول.
+        </p>
+      </article>
+    } @else {
+      <p class="muted">جاري التحميل…</p>
+    }
+  

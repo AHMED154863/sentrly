@@ -1,0 +1,33 @@
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">S</span>
+          <div>
+            <strong>سنترلي</strong>
+            <small>إدارة المركز</small>
+          </div>
+        </div>
+
+        <nav>
+          <a routerLink="/dashboard" routerLinkActive="active">لوحة المركز</a>
+          <a routerLink="/students" routerLinkActive="active">الطلاب</a>
+          <a routerLink="/attendance" routerLinkActive="active">الحضور</a>
+          <a routerLink="/finance" routerLinkActive="active">الحسابات</a>
+          <a routerLink="/notifications" routerLinkActive="active">الإشعارات</a>
+          <a routerLink="/centres" routerLinkActive="active">دليل المراكز</a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="who">
+            <strong>{{ auth.user()?.name }}</strong>
+            <small>{{ roleLabel() }}</small>
+          </div>
+          <button class="btn ghost" type="button" (click)="logout()">خروج</button>
+        </div>
+      </aside>
+
+      <main class="content">
+        <router-outlet />
+      </main>
+    </div>
+  

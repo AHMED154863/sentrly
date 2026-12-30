@@ -1,0 +1,40 @@
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+      .stat span {
+        color: #5b6885;
+        font-size: 13px;
+      }
+      .stat strong {
+        display: block;
+        font-size: 26px;
+        margin-top: 6px;
+      }
+      .stat.warn strong {
+        color: #b4451f;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 14px;
+      }
+      .kv {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 8px;
+      }
+      .kv li {
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1px dashed #e2e7f2;
+        padding-bottom: 6px;
+      }
+      .danger {
+        color: #b42318;
+      }
+    

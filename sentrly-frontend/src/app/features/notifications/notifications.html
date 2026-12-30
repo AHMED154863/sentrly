@@ -1,0 +1,87 @@
+    <header class="page-head">
+      <div>
+        <h1>سجل الإشعارات</h1>
+        <p>كل رسالة بحالتها وعدد محاولاتها وتفاصيل الفشل</p>
+      </div>
+    </header>
+
+    @if (stats(); as s) {
+      <section class="chips">
+        <span class="chip ok">تم الإرسال {{ s.byStatus['sent'] ?? 0 }}</span>
+        <span class="chip">في الانتظار {{ s.byStatus['pending'] ?? 0 }}</span>
+        <span class="chip bad">فشل {{ s.byStatus['failed'] ?? 0 }}</span>
+      </section>
+    }
+
+    <section class="card">
+      <div class="toolbar">
+        <select [ngModel]="status()" (ngModelChange)="status.set($event); load()">
+          <option value="">كل الحالات</option>
+          <option value="sent">تم الإرسال</option>
+          <option value="pending">في الانتظار</option>
+          <option value="failed">فشل</option>
+        </select>
+        <select [ngModel]="channel()" (ngModelChange)="channel.set($event); load()">
+          <option value="">كل القنوات</option>
+          <option value="email">Email</option>
+          <option value="sms">SMS</option>
+          <option value="whatsapp">WhatsApp</option>
+        </select>
+      </div>
+
+      <table class="table">
+        <thead>
+          <tr>
+            <th>النوع</th>
+            <th>القناة</th>
+            <th>المستلم</th>
+            <th>الحالة</th>
+            <th>المحاولات</th>
+            <th>التاريخ</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items(); track item._id) {
+            <tr>
+              <td>{{ typeLabel(item.type) }}</td>
+              <td>{{ item.channel }}</td>
+              <td>{{ item.recipient }}</td>
+              <td><span class="chip" [class.ok]="item.status === 'sent'" [class.bad]="item.status === 'failed'">{{ statusLabel(item.status) }}</span></td>
+              <td>{{ item.attempts }} / {{ item.maxAttempts }}</td>
+              <td>{{ item.createdAt | date: 'short' }}</td>
+              <td class="actions">
+                <button class="btn ghost" type="button" (click)="open(item)">تفاصيل</button>
+                @if (item.status !== 'sent') {
+                  <button class="btn ghost" type="button" (click)="retry(item)">إعادة محاولة</button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7" class="muted">لا يوجد إشعارات.</td></tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    @if (selected(); as detail) {
+      <section class="card">
+        <h2>محاولات الإرسال</h2>
+        <p class="muted">{{ detail.notification.body }}</p>
+        <ul class="attempts">
+          @for (attempt of detail.attempts; track attempt.attemptNumber) {
+            <li [class.bad]="attempt.outcome === 'failed'">
+              <strong>#{{ attempt.attemptNumber }} — {{ attempt.provider }}</strong>
+              <span>{{ attempt.outcome === 'sent' ? 'تم' : 'فشل' }}</span>
+              <small>{{ attempt.finishedAt | date: 'short' }}</small>
+              @if (attempt.error) {
+                <small class="err">{{ attempt.error }}</small>
+              }
+            </li>
+          } @empty {
+            <li class="muted">لسه محصلش إرسال.</li>
+          }
+        </ul>
+      </section>
+    }
+  

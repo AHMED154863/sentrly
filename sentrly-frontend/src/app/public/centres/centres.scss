@@ -1,0 +1,41 @@
+      .layout {
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        gap: 16px;
+        align-items: start;
+      }
+      .map {
+        height: 520px;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #dfe6f3;
+      }
+      .results {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 10px;
+        max-height: 520px;
+        overflow: auto;
+      }
+      .results a {
+        font-weight: 600;
+        color: #0f1d3a;
+        text-decoration: none;
+      }
+      .chip {
+        display: inline-block;
+        margin-top: 6px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: #e8eefc;
+        color: #2f6bff;
+        font-size: 12px;
+      }
+      @media (max-width: 900px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+    

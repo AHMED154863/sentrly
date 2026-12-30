@@ -1,0 +1,30 @@
+      .form-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: flex-end;
+        margin-bottom: 14px;
+      }
+      .toolbar {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .search {
+        flex: 1;
+      }
+      .pager {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 12px;
+        color: #5b6885;
+        font-size: 14px;
+      }
+      .token {
+        width: 100%;
+        font-size: 13px;
+        color: #2f6bff;
+        word-break: break-all;
+      }
+    
