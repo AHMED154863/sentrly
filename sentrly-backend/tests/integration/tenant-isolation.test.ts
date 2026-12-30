@@ -4,6 +4,7 @@ import { createApp } from '../../src/app';
 import { Enrollment } from '../../src/modules/groups/enrollment.model';
 import { Student } from '../../src/modules/students/student.model';
 import { Teacher } from '../../src/modules/teachers/teacher.model';
+import { Parent } from '../../src/modules/parents/parent.model';
 import {
   createCentre,
   createFee,
@@ -219,6 +220,37 @@ describe('Tenant isolation', () => {
       const response = await request(app).get('/api/v1/teachers').set('Authorization', `Bearer ${tokenA}`);
       expect(response.body.meta.total).toBe(1);
       expect(response.body.data[0].name).toBe('Teacher A');
+    });
+  });
+
+  describe('parents', () => {
+    it('must not read another centre parent', async () => {
+      const parentB = await Parent.create({ centreId: centreB, fullName: 'Parent B', relation: 'father' });
+      const response = await request(app)
+        .get(`/api/v1/parents/${parentB._id}`)
+        .set('Authorization', `Bearer ${tokenA}`);
+      expect(response.status).toBe(404);
+    });
+
+    it('must not update another centre parent', async () => {
+      const parentB = await Parent.create({ centreId: centreB, fullName: 'Parent B', relation: 'mother' });
+      const response = await request(app)
+        .patch(`/api/v1/parents/${parentB._id}`)
+        .set('Authorization', `Bearer ${tokenA}`)
+        .send({ fullName: 'Hijacked Parent' });
+
+      expect(response.status).toBe(404);
+      const untouched = await Parent.findById(parentB._id);
+      expect(untouched?.fullName).toBe('Parent B');
+    });
+
+    it('lists only its own parents', async () => {
+      await Parent.create({ centreId: centreA, fullName: 'Parent A', relation: 'father' });
+      await Parent.create({ centreId: centreB, fullName: 'Parent B', relation: 'father' });
+
+      const response = await request(app).get('/api/v1/parents').set('Authorization', `Bearer ${tokenA}`);
+      expect(response.body.meta.total).toBe(1);
+      expect(response.body.data[0].fullName).toBe('Parent A');
     });
   });
 

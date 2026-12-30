@@ -1,6 +1,9 @@
 import { PipelineStage } from 'mongoose';
 import { AppError } from '../../common/errors/app-error';
 import { TenantContext } from '../../common/tenant/tenant-context';
+import { logger } from '../../common/utils/logger';
+import { createNotification } from '../notifications/notification.service';
+import { ParentRepository } from '../parents/parent.repository';
 import { StudentRepository } from '../students/student.repository';
 import { CreateFeeInput, CreatePaymentInput, ListQuery } from './finance.schemas';
 import { FeeRecordRepository, PaymentRepository } from './finance.repository';
@@ -96,7 +99,7 @@ export async function createPayment(tenant: TenantContext, input: CreatePaymentI
     });
   }
 
-  return payments.create({
+  const payment = await payments.create({
     studentId: fee.studentId,
     feeRecordId: fee._id,
     amount: input.amount,
@@ -105,6 +108,49 @@ export async function createPayment(tenant: TenantContext, input: CreatePaymentI
     reference: input.reference,
     paidAt: input.paidAt ?? new Date(),
   });
+
+  // The payment is already recorded; a notification problem must not undo it.
+  const paymentId = (payment as unknown as { _id: unknown })._id?.toString() ?? '';
+  await notifyPaymentReceived(tenant, paymentId, fee.studentId.toString(), input.amount, userId);
+
+  return payment;
+}
+
+async function notifyPaymentReceived(
+  tenant: TenantContext,
+  paymentId: string,
+  studentId: string,
+  amount: number,
+  userId: string,
+): Promise<void> {
+  try {
+    const student = await new StudentRepository(tenant).findById(studentId);
+    if (!student?.parentId) {
+      return;
+    }
+    const parent = await new ParentRepository(tenant).findById(student.parentId.toString());
+    if (!parent?.email) {
+      return;
+    }
+    await createNotification(
+      tenant,
+      {
+        type: 'payment_received',
+        channel: 'email',
+        studentId,
+        recipient: parent.email,
+        subject: 'تأكيد استلام الدفعة',
+        body: `تم استلام دفعة بقيمة ${amount / 100} جنيه. شكرًا لكم.`,
+        eventKey: `payment_received:${paymentId}`,
+      },
+      userId,
+    );
+  } catch (error) {
+    logger.warn('payment_notification_failed', {
+      paymentId,
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
 }
 
 export async function listPayments(tenant: TenantContext, query: ListQuery) {

@@ -96,6 +96,12 @@ docker compose up -d --build
 4. **الواجهة:** Vercel أو Render static من مجلد `sentrly-frontend`، وبعد النشر عدّل `src/environments/environment.ts` على رابط الـ API.
 5. **CORS:** حط رابط الواجهة في `CORS_ORIGIN` على السيرفر.
 
+## طريقة الشغل (مهارات الـ AI)
+
+الريبو فيه أربع مهارات في `.claude/skills/` بتخلي أي مساعد (Claude Code أو Cursor) يمشي على خطوات:
+`plan-task` ← `implement-task` ← `code-review-task` ← `finalize-task`. الشرح بالعربي في
+`docs/AI-WORKFLOW-AR.md`، ومثال حقيقي على مهمة كاملة في `docs/tasks/001-parents-and-absence/`.
+
 ## الوثائق
 
 - `docs/EXPLAIN-AR.md` — الأساس: سياق المركز، طبقة الـ Repository، الـ Refresh Token، واختبارات العزل.
@@ -103,10 +109,12 @@ docker compose up -d --build
 - `docs/EXPLAIN-STAGE3-AR.md` — الواجهة العربية والحضور الأوفلاين.
 - `docs/PERFORMANCE.md` — نتيجة اختبار الضغط.
 - `docs/API.md` — كل الـ endpoints.
+- `docs/AI-WORKFLOW-AR.md` — طريقة الشغل بأربع مهارات.
+- `docs/tasks/` — خطة ومراجعة وإغلاق كل مهمة.
 
 ## اللي لسه ناقص
 
 - فيديو الديمو (٣ دقايق) — شغل صاحبه.
 - الحضور الأوفلاين متغطي باختبارات منطقية، لكن تجربته على موبايل حقيقي بشبكة مقطوعة لسه محتاجة تجربة يدوية.
-- ربط الإشعارات تلقائيًا بأحداث الغياب والدفع محتاج Module أولياء الأمور (بيانات المستلم لكل ولي أمر).
+- شاشة أولياء الأمور في الواجهة (المهمة 002).
 - Outbox Loop لإعادة إدخال الإشعارات المعلقة لو Redis وقع: موصوف في الوثائق وغير منفذ.

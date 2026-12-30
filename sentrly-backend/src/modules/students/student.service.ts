@@ -1,6 +1,7 @@
 import { AppError } from '../../common/errors/app-error';
 import { TenantContext } from '../../common/tenant/tenant-context';
 import { randomToken, sha256 } from '../../common/utils/crypto';
+import { ParentRepository } from '../parents/parent.repository';
 import { StudentRepository } from './student.repository';
 import { CreateStudentInput, ListStudentsQuery, UpdateStudentInput } from './student.schemas';
 
@@ -10,6 +11,10 @@ function escapeRegex(value: string): string {
 
 export async function createStudent(tenant: TenantContext, input: CreateStudentInput) {
   const repository = new StudentRepository(tenant);
+  if (input.parentId) {
+    // A guardian from another centre must look exactly like a guardian that does not exist.
+    await new ParentRepository(tenant).findByIdOrFail(input.parentId);
+  }
   // The QR card carries a random token, never the student's code or a phone number.
   const qrToken = randomToken(24);
   const student = await repository.create({
@@ -48,6 +53,9 @@ export async function getStudent(tenant: TenantContext, id: string) {
 
 export async function updateStudent(tenant: TenantContext, id: string, input: UpdateStudentInput) {
   const repository = new StudentRepository(tenant);
+  if (input.parentId) {
+    await new ParentRepository(tenant).findByIdOrFail(input.parentId);
+  }
   const student = await repository.updateById(id, input);
   if (!student) {
     throw AppError.notFound();

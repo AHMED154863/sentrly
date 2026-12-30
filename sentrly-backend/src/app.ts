@@ -14,6 +14,7 @@ import { financeRouter } from './modules/finance/finance.routes';
 import { userRouter } from './modules/users/user.routes';
 import { centreRouter } from './modules/centres/centre.routes';
 import { teacherRouter } from './modules/teachers/teacher.routes';
+import { parentRouter } from './modules/parents/parent.routes';
 import { notificationRouter } from './modules/notifications/notification.routes';
 import { directoryRouter } from './modules/directory/directory.routes';
 
@@ -44,6 +45,7 @@ export function createApp() {
   centreApi.use('/', financeRouter);
   centreApi.use('/users', userRouter);
   centreApi.use('/teachers', teacherRouter);
+  centreApi.use('/parents', parentRouter);
   centreApi.use('/notifications', notificationRouter);
   centreApi.use('/centres', centreRouter);
   app.use('/api/v1', centreApi);

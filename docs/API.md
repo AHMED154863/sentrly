@@ -41,6 +41,8 @@ POST  /groups/:id/sessions      { startsAt, endsAt, graceMinutes? }
 
 ```
 POST /attendance/scan              { sessionId, qrToken, scannedAt?, idempotencyKey?, source? }
+POST /attendance/session/:id/close -> { markedAbsent, notificationsQueued }
+                                      بيقفل الحصة ويسجل الغياب ويبعت إيميل لولي الأمر
 GET  /attendance/session/:sessionId
 GET  /attendance/student/:studentId
 ```
@@ -64,6 +66,18 @@ POST  /teachers        { name, phone?, subjectIds[], userId? }
 GET   /teachers/:id
 PATCH /teachers/:id    { name?, phone?, subjectIds?, isActive? }
 ```
+
+## Parents
+
+```
+GET   /parents?page=1&limit=20&search=
+POST  /parents        { fullName, phone?, email?, relation: father|mother|guardian, notes? }
+GET   /parents/:id
+PATCH /parents/:id
+```
+
+`relation` إلزامي، و`phone` فريد داخل المركز. الطالب بيتربط بـ `parentId` في `POST/PATCH /students`،
+وولي أمر من مركز تاني بيرجع 404.
 
 ## Notifications
 
