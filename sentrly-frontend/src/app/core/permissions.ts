@@ -39,6 +39,16 @@ export function areasFor(role: Role | null | undefined): Area[] {
   return order.filter((area) => canAccess(role, area));
 }
 
+/**
+ * Student data is read-only for a teacher: the backend refuses create, edit and
+ * archive for that role, so the UI must not offer them.
+ */
+export const STUDENT_WRITERS: Role[] = ['centre_owner', 'centre_admin'];
+
+export function canManageStudents(role: Role | null | undefined): boolean {
+  return Boolean(role && STUDENT_WRITERS.includes(role));
+}
+
 export const AREA_LABELS: Record<Area, string> = {
   dashboard: 'لوحة المركز',
   students: 'الطلاب',

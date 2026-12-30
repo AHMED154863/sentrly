@@ -1,4 +1,5 @@
 import { AppError } from '../../common/errors/app-error';
+import { getTeacherScope, teacherOwnsGroup } from '../../common/auth/teacher-scope';
 import { TenantContext } from '../../common/tenant/tenant-context';
 import { StudentRepository } from '../students/student.repository';
 import { EnrollmentRepository, GroupRepository } from './group.repository';
@@ -10,7 +11,12 @@ export async function createGroup(tenant: TenantContext, input: CreateGroupInput
 
 export async function listGroups(tenant: TenantContext, query: ListGroupsQuery) {
   const repository = new GroupRepository(tenant);
-  const filter = query.status === 'all' ? {} : { status: query.status };
+  const filter: Record<string, unknown> = query.status === 'all' ? {} : { status: query.status };
+
+  const scope = await getTeacherScope(tenant);
+  if (scope) {
+    filter.teacherId = scope.teacherId;
+  }
   const skip = (query.page - 1) * query.limit;
   const [items, total] = await Promise.all([
     repository.find({ filter, limit: query.limit, skip, sort: { name: 1 } }),
@@ -20,7 +26,12 @@ export async function listGroups(tenant: TenantContext, query: ListGroupsQuery) 
 }
 
 export async function getGroup(tenant: TenantContext, id: string) {
-  return new GroupRepository(tenant).findByIdOrFail(id);
+  const group = await new GroupRepository(tenant).findByIdOrFail(id);
+  const scope = await getTeacherScope(tenant);
+  if (scope && !teacherOwnsGroup(scope, group._id)) {
+    throw AppError.notFound();
+  }
+  return group;
 }
 
 export async function updateGroup(tenant: TenantContext, id: string, input: UpdateGroupInput) {
@@ -56,7 +67,11 @@ export async function enrollStudent(tenant: TenantContext, groupId: string, stud
 }
 
 export async function listGroupEnrollments(tenant: TenantContext, groupId: string) {
-  await new GroupRepository(tenant).findByIdOrFail(groupId);
+  const group = await new GroupRepository(tenant).findByIdOrFail(groupId);
+  const scope = await getTeacherScope(tenant);
+  if (scope && !teacherOwnsGroup(scope, group._id)) {
+    throw AppError.notFound();
+  }
   const enrollments = new EnrollmentRepository(tenant);
   return enrollments.find({ filter: { groupId, status: 'active' }, limit: 100, sort: { createdAt: 1 } });
 }

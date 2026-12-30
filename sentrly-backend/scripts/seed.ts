@@ -105,8 +105,17 @@ async function seedCentre(index: number) {
     status: 'active',
   });
 
+  const teacherUser = users.find((user) => user.role === 'teacher');
   const teachers = await Teacher.create([
-    { centreId, name: `أ. محمود عبد الله - ${definition.name}`, subjectIds: [subject._id], isActive: true },
+    {
+      centreId,
+      name: `أ. محمود عبد الله - ${definition.name}`,
+      subjectIds: [subject._id],
+      // The demo teacher account is linked to the first teacher record, so the
+      // teacher-scoped view has something to show.
+      userId: teacherUser?._id,
+      isActive: true,
+    },
     { centreId, name: `أ. سارة حسن - ${definition.name}`, subjectIds: [subject._id], isActive: true },
   ]);
   await Group.updateOne({ _id: group._id }, { $set: { teacherId: teachers[0]._id } });

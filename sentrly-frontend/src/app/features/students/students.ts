@@ -1,7 +1,9 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../../core/api';
+import { AuthService } from '../../core/auth.service';
 import { Student } from '../../core/models';
+import { canManageStudents } from '../../core/permissions';
 
 @Component({
   selector: 'app-students',
@@ -11,6 +13,10 @@ import { Student } from '../../core/models';
 })
 export class StudentsPage implements OnInit {
   private readonly api = inject(Api);
+  private readonly auth = inject(AuthService);
+
+  /** Mirrors the backend: a teacher and an assistant read students, they do not change them. */
+  protected readonly canWrite = computed(() => canManageStudents(this.auth.role()));
 
   protected readonly students = signal<Student[]>([]);
   protected readonly total = signal(0);

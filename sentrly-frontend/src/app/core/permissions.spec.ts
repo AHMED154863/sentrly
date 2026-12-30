@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { areasFor, canAccess } from './permissions';
+import { areasFor, canAccess, canManageStudents } from './permissions';
 
 describe('permissions', () => {
   it('lets an accountant see finance and notifications', () => {
@@ -27,6 +27,14 @@ describe('permissions', () => {
 
   it('gives a super admin no centre area, because it belongs to the platform', () => {
     expect(areasFor('super_admin')).toEqual([]);
+  });
+
+  it('lets only an owner or an admin write student data', () => {
+    expect(canManageStudents('centre_owner')).toBe(true);
+    expect(canManageStudents('centre_admin')).toBe(true);
+    expect(canManageStudents('teacher')).toBe(false);
+    expect(canManageStudents('assistant')).toBe(false);
+    expect(canManageStudents('accountant')).toBe(false);
   });
 
   it('denies everything when there is no role', () => {

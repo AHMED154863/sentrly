@@ -1,4 +1,5 @@
 import { AppError } from '../../common/errors/app-error';
+import { getTeacherScope, teacherOwnsStudent } from '../../common/auth/teacher-scope';
 import { TenantContext } from '../../common/tenant/tenant-context';
 import { randomToken, sha256 } from '../../common/utils/crypto';
 import { ParentRepository } from '../parents/parent.repository';
@@ -37,6 +38,12 @@ export async function listStudents(tenant: TenantContext, query: ListStudentsQue
     filter.$or = [{ fullName: pattern }, { studentCode: pattern }];
   }
 
+  // A teacher only ever sees the students enrolled in the groups they teach.
+  const scope = await getTeacherScope(tenant);
+  if (scope) {
+    filter._id = { $in: scope.studentIds };
+  }
+
   const skip = (query.page - 1) * query.limit;
   const [items, total] = await Promise.all([
     repository.find({ filter, limit: query.limit, skip, sort: { fullName: 1 } }),
@@ -48,7 +55,15 @@ export async function listStudents(tenant: TenantContext, query: ListStudentsQue
 
 export async function getStudent(tenant: TenantContext, id: string) {
   const repository = new StudentRepository(tenant);
-  return repository.findByIdOrFail(id);
+  const student = await repository.findByIdOrFail(id);
+
+  const scope = await getTeacherScope(tenant);
+  if (scope && !teacherOwnsStudent(scope, student._id)) {
+    // 404, not 403: a student outside the teacher's groups must look like a student
+    // that does not exist, exactly the way another centre's student does.
+    throw AppError.notFound();
+  }
+  return student;
 }
 
 export async function updateStudent(tenant: TenantContext, id: string, input: UpdateStudentInput) {

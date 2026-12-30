@@ -1,4 +1,5 @@
 import { AppError } from '../../common/errors/app-error';
+import { getTeacherScope, teacherOwnsGroup, teacherOwnsStudent } from '../../common/auth/teacher-scope';
 import { TenantContext } from '../../common/tenant/tenant-context';
 import { sha256 } from '../../common/utils/crypto';
 import { logger } from '../../common/utils/logger';
@@ -49,6 +50,12 @@ export async function scan(tenant: TenantContext, input: ScanInput, userId: stri
 
   const session = await sessions.findByIdOrFail(input.sessionId);
 
+  // A teacher can only record attendance for sessions of the groups they teach.
+  const scanScope = await getTeacherScope(tenant);
+  if (scanScope && !teacherOwnsGroup(scanScope, session.groupId)) {
+    throw AppError.notFound();
+  }
+
   const student = await students.findByQrTokenHash(sha256(input.qrToken));
   if (!student) {
     throw AppError.notFound('This student card is not recognised in this centre');
@@ -88,7 +95,11 @@ export async function scan(tenant: TenantContext, input: ScanInput, userId: stri
 }
 
 export async function listSessionAttendance(tenant: TenantContext, sessionId: string) {
-  await new SessionRepository(tenant).findByIdOrFail(sessionId);
+  const session = await new SessionRepository(tenant).findByIdOrFail(sessionId);
+  const scope = await getTeacherScope(tenant);
+  if (scope && !teacherOwnsGroup(scope, session.groupId)) {
+    throw AppError.notFound();
+  }
   return new AttendanceRepository(tenant).find({
     filter: { sessionId },
     limit: 100,
@@ -97,7 +108,11 @@ export async function listSessionAttendance(tenant: TenantContext, sessionId: st
 }
 
 export async function listStudentAttendance(tenant: TenantContext, studentId: string) {
-  await new StudentRepository(tenant).findByIdOrFail(studentId);
+  const student = await new StudentRepository(tenant).findByIdOrFail(studentId);
+  const scope = await getTeacherScope(tenant);
+  if (scope && !teacherOwnsStudent(scope, student._id)) {
+    throw AppError.notFound();
+  }
   return new AttendanceRepository(tenant).find({
     filter: { studentId },
     limit: 100,
@@ -116,6 +131,12 @@ export async function listStudentAttendance(tenant: TenantContext, studentId: st
 export async function closeSession(tenant: TenantContext, sessionId: string, userId: string) {
   const sessions = new SessionRepository(tenant);
   const session = await sessions.findByIdOrFail(sessionId);
+
+  const closeScope = await getTeacherScope(tenant);
+  if (closeScope && !teacherOwnsGroup(closeScope, session.groupId)) {
+    throw AppError.notFound();
+  }
+
   if (session.status === 'cancelled') {
     throw AppError.conflict('SESSION_CANCELLED', 'This session was cancelled; attendance cannot be closed on it');
   }
