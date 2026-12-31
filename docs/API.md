@@ -87,6 +87,8 @@ POST /notifications   { type, channel, studentId?, recipient, subject?, body, ev
 GET  /notifications/:id          -> الإشعار + سجل المحاولات
 POST /notifications/:id/retry    -> إعادة إرسال (409 ALREADY_SENT لو اتبعت خلاص)
 GET  /notifications/stats        -> byStatus و byChannel
+POST /notifications/outbox/repair -> { scanned, requeued, exhausted, skipped }
+                                    إصلاح يدوي للإشعارات المعلقة، لمكز المستخدم بس
 POST /notifications/consents     { studentId, channel, note? }
 DELETE /notifications/consents/:studentId/:channel
 ```

@@ -21,6 +21,11 @@ const envSchema = z.object({
   REDIS_URL: z.string().optional(),
   QUEUE_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(5),
   QUEUE_RETRY_DELAY_MS: z.coerce.number().int().min(0).default(500),
+  // Outbox repair: how often the sweep runs, and how long a row must sit untouched
+  // before it is considered lost and re-queued.
+  OUTBOX_INTERVAL_MS: z.coerce.number().int().min(1000).default(60000),
+  OUTBOX_STALE_AFTER_MS: z.coerce.number().int().min(1000).default(120000),
+  OUTBOX_BATCH_SIZE: z.coerce.number().int().min(1).max(500).default(50),
 });
 
 const parsed = envSchema.safeParse(process.env);

@@ -122,6 +122,19 @@ export async function retryNotification(tenant: TenantContext, id: string) {
   return fresh ?? notification;
 }
 
+/**
+ * Manual repair, limited to the caller's own centre. Same logic as the background
+ * sweep, with the centre filter pinned so an owner can only fix his own rows.
+ */
+export async function repairCentreNotifications(tenant: TenantContext) {
+  const { repairPendingNotifications } = await import('../../workers/notification-outbox');
+  return repairPendingNotifications({
+    centreId: tenant.centreId,
+    staleAfterMs: env.OUTBOX_STALE_AFTER_MS,
+    batchSize: env.OUTBOX_BATCH_SIZE,
+  });
+}
+
 export async function notificationStats(tenant: TenantContext) {
   const repository = new NotificationRepository(tenant);
   const [byStatus, byChannel] = await Promise.all([

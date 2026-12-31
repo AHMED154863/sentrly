@@ -17,6 +17,7 @@ import {
   grantConsent,
   listNotifications,
   notificationStats,
+  repairCentreNotifications,
   retryNotification,
   revokeConsent,
 } from './notification.service';
@@ -31,6 +32,14 @@ notificationRouter.get(
   asyncHandler(async (req, res) => {
     const result = await listNotifications(getTenant(req), req.query as unknown as ListNotificationsQuery);
     res.json({ data: result.items, meta: { total: result.total, page: result.page, limit: result.limit, pages: result.pages } });
+  }),
+);
+
+notificationRouter.post(
+  '/outbox/repair',
+  authorize('centre_owner', 'centre_admin'),
+  asyncHandler(async (req, res) => {
+    res.json({ data: await repairCentreNotifications(getTenant(req)) });
   }),
 );
 
