@@ -44,6 +44,16 @@ export const routes: Routes = [
         loadChildren: () => import('./features/finance/finance.routes').then((m) => m.FINANCE_ROUTES),
       },
       {
+        path: 'parents',
+        canActivate: [roleGuard('parents')],
+        loadChildren: () => import('./features/parents/parents.routes').then((m) => m.PARENTS_ROUTES),
+      },
+      {
+        path: 'children',
+        canActivate: [roleGuard('children')],
+        loadChildren: () => import('./features/children/children.routes').then((m) => m.CHILDREN_ROUTES),
+      },
+      {
         path: 'notifications',
         canActivate: [roleGuard('notifications')],
         loadChildren: () =>

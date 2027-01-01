@@ -1,6 +1,6 @@
 import { Role } from './models';
 
-export type Area = 'dashboard' | 'students' | 'attendance' | 'finance' | 'notifications';
+export type Area = 'dashboard' | 'students' | 'attendance' | 'finance' | 'notifications' | 'parents' | 'children';
 
 /**
  * Which roles may open which area of the dashboard.
@@ -24,6 +24,9 @@ export const AREA_ROLES: Record<Area, Role[]> = {
   attendance: ['centre_owner', 'centre_admin', 'teacher', 'assistant'],
   finance: ['centre_owner', 'centre_admin', 'accountant'],
   notifications: ['centre_owner', 'centre_admin', 'accountant'],
+  parents: ['centre_owner', 'centre_admin', 'accountant', 'teacher'],
+  // A parent is not staff: the only area they get is their own children.
+  children: ['parent'],
 };
 
 export function canAccess(role: Role | null | undefined, area: Area): boolean {
@@ -35,7 +38,7 @@ export function canAccess(role: Role | null | undefined, area: Area): boolean {
 
 /** The areas a role may see in the sidebar, in display order. */
 export function areasFor(role: Role | null | undefined): Area[] {
-  const order: Area[] = ['dashboard', 'students', 'attendance', 'finance', 'notifications'];
+  const order: Area[] = ['dashboard', 'students', 'parents', 'attendance', 'finance', 'notifications', 'children'];
   return order.filter((area) => canAccess(role, area));
 }
 
@@ -55,4 +58,6 @@ export const AREA_LABELS: Record<Area, string> = {
   attendance: 'الحضور',
   finance: 'الحسابات',
   notifications: 'الإشعارات',
+  parents: 'أولياء الأمور',
+  children: 'أبنائي',
 };

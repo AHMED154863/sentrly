@@ -122,3 +122,26 @@ export interface NotificationStats {
   byStatus: Record<string, number>;
   byChannel: Record<string, number>;
 }
+
+export interface Parent {
+  _id: string;
+  fullName: string;
+  phone?: string;
+  email?: string;
+  relation: 'father' | 'mother' | 'guardian';
+  userId?: string;
+}
+
+export interface Child {
+  id: string;
+  fullName: string;
+  studentCode: string;
+  status: 'active' | 'inactive' | 'archived';
+}
+
+export interface Consent {
+  _id: string;
+  studentId: string;
+  channel: 'email' | 'sms' | 'whatsapp';
+  grantedAt: string;
+}

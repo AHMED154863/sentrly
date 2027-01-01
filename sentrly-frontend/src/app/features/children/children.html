@@ -1,0 +1,33 @@
+<header class="page-head">
+  <div>
+    <h1>أبنائي</h1>
+    <p>بيانات أبنائك المسجلين في المركز — للعرض فقط</p>
+  </div>
+</header>
+
+<section class="card">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>الاسم</th>
+        <th>الكود</th>
+        <th>الحالة</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (child of children(); track child.id) {
+        <tr>
+          <td>{{ child.fullName }}</td>
+          <td>{{ child.studentCode }}</td>
+          <td>{{ statusLabel(child.status) }}</td>
+        </tr>
+      } @empty {
+        @if (failed()) {
+          <tr><td colspan="3" class="muted">تعذّر تحميل بيانات أبنائك. جرّب تحديث الصفحة.</td></tr>
+        } @else {
+          <tr><td colspan="3" class="muted">مفيش أبناء مرتبطين بحسابك. كلّم إدارة المركز.</td></tr>
+        }
+      }
+    </tbody>
+  </table>
+</section>

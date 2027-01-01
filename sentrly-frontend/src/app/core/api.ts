@@ -11,7 +11,10 @@ import {
   NotificationAttempt,
   NotificationItem,
   NotificationStats,
+  Child,
+  Consent,
   Paged,
+  Parent,
   Payment,
   PublicCentre,
   Session,
@@ -107,6 +110,42 @@ export class Api {
 
   notificationStats(): Observable<NotificationStats> {
     return this.http.get<ApiEnvelope<NotificationStats>>(`${this.base}/notifications/stats`).pipe(map((r) => r.data));
+  }
+
+  parents(query: { page?: number; limit?: number; search?: string } = {}): Observable<Paged<Parent>> {
+    return this.http.get<Paged<Parent>>(`${this.base}/parents`, { params: toParams(query) });
+  }
+
+  createParent(body: { fullName: string; relation: string; phone?: string; email?: string }): Observable<Parent> {
+    return this.http.post<ApiEnvelope<Parent>>(`${this.base}/parents`, body).pipe(map((r) => r.data));
+  }
+
+  linkStudentToParent(studentId: string, parentId: string): Observable<Student> {
+    return this.http
+      .patch<ApiEnvelope<Student>>(`${this.base}/students/${studentId}`, { parentId })
+      .pipe(map((r) => r.data));
+  }
+
+  consents(studentId?: string): Observable<Consent[]> {
+    return this.http
+      .get<ApiEnvelope<Consent[]>>(`${this.base}/notifications/consents`, { params: toParams({ studentId }) })
+      .pipe(map((r) => r.data));
+  }
+
+  grantConsent(studentId: string, channel: 'sms' | 'whatsapp'): Observable<Consent> {
+    return this.http
+      .post<ApiEnvelope<Consent>>(`${this.base}/notifications/consents`, { studentId, channel })
+      .pipe(map((r) => r.data));
+  }
+
+  revokeConsent(studentId: string, channel: 'sms' | 'whatsapp'): Observable<Consent> {
+    return this.http
+      .delete<ApiEnvelope<Consent>>(`${this.base}/notifications/consents/${studentId}/${channel}`)
+      .pipe(map((r) => r.data));
+  }
+
+  myChildren(): Observable<Child[]> {
+    return this.http.get<ApiEnvelope<Child[]>>(`${this.base}/me/children`).pipe(map((r) => r.data));
   }
 
   publicCentres(query: { lat?: number; lng?: number; radius?: number; page?: number; limit?: number } = {}): Observable<Paged<PublicCentre>> {

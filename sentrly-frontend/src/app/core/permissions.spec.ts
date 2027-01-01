@@ -21,8 +21,25 @@ describe('permissions', () => {
     expect(areasFor('assistant')).toEqual(['dashboard', 'students', 'attendance']);
   });
 
+  it('lets a teacher see guardians but not manage them', () => {
+    expect(canAccess('teacher', 'parents')).toBe(true);
+  });
+
   it('gives an owner every centre area', () => {
-    expect(areasFor('centre_owner')).toEqual(['dashboard', 'students', 'attendance', 'finance', 'notifications']);
+    expect(areasFor('centre_owner')).toEqual([
+      'dashboard',
+      'students',
+      'parents',
+      'attendance',
+      'finance',
+      'notifications',
+    ]);
+  });
+
+  it('gives a parent their children and nothing else', () => {
+    expect(areasFor('parent')).toEqual(['children']);
+    expect(canAccess('parent', 'students')).toBe(false);
+    expect(canAccess('parent', 'finance')).toBe(false);
   });
 
   it('gives a super admin no centre area, because it belongs to the platform', () => {

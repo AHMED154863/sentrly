@@ -9,6 +9,7 @@ export interface IParent {
   phone?: string;
   email?: string;
   relation: ParentRelation;
+  userId?: Types.ObjectId;
   notes?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -21,12 +22,15 @@ const parentSchema = new Schema<IParent>(
     phone: { type: String, trim: true },
     email: { type: String, trim: true, lowercase: true },
     relation: { type: String, enum: PARENT_RELATIONS, required: true },
+    // Optional login for a parent who signs in to see their own children.
+    userId: { type: Schema.Types.ObjectId, ref: 'User' },
     notes: { type: String, trim: true },
   },
   { timestamps: true },
 );
 
 parentSchema.index({ centreId: 1, fullName: 1 });
+parentSchema.index({ centreId: 1, userId: 1 });
 // One phone number identifies one guardian inside a centre; the same number may
 // exist in another centre, because the unique key starts with centreId.
 parentSchema.index(

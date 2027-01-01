@@ -171,6 +171,16 @@ export async function grantConsent(tenant: TenantContext, input: GrantConsentInp
   });
 }
 
+/** The consent rows for one student, or for the whole centre, so the UI can show the real state. */
+export async function listConsents(tenant: TenantContext, studentId?: string) {
+  const repository = new NotificationConsentRepository(tenant);
+  const filter: Record<string, unknown> = { revokedAt: null };
+  if (studentId) {
+    filter.studentId = studentId;
+  }
+  return repository.find({ filter, limit: 100, sort: { createdAt: -1 } });
+}
+
 export async function revokeConsent(tenant: TenantContext, studentId: string, channel: string) {
   const repository = new NotificationConsentRepository(tenant);
   const existing = await repository.findOne({ studentId, channel });

@@ -1,0 +1,109 @@
+<header class="page-head">
+  <div>
+    <h1>أولياء الأمور</h1>
+    <p>ربط الطلاب بأولياء أمورهم، والتحكم في موافقة الرسائل</p>
+  </div>
+  <button class="btn primary" type="button" (click)="showForm.set(!showForm())">إضافة ولي أمر</button>
+</header>
+
+@if (showForm()) {
+  <form class="card form-row" (ngSubmit)="create()">
+    <label class="field">
+      <span>الاسم</span>
+      <input name="fullName" [(ngModel)]="newParent.fullName" required />
+    </label>
+    <label class="field">
+      <span>الصلة</span>
+      <select name="relation" [(ngModel)]="newParent.relation">
+        <option value="father">الأب</option>
+        <option value="mother">الأم</option>
+        <option value="guardian">ولي أمر</option>
+      </select>
+    </label>
+    <label class="field">
+      <span>التليفون</span>
+      <input name="phone" [(ngModel)]="newParent.phone" />
+    </label>
+    <label class="field">
+      <span>البريد</span>
+      <input name="email" type="email" [(ngModel)]="newParent.email" />
+    </label>
+    <button class="btn primary" type="submit" [disabled]="saving()">حفظ</button>
+  </form>
+}
+
+<section class="card">
+  <h2>أولياء الأمور ({{ parents().length }})</h2>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>الاسم</th>
+        <th>الصلة</th>
+        <th>التليفون</th>
+        <th>البريد</th>
+        <th>ربط طالب</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (parent of parents(); track parent._id) {
+        <tr>
+          <td>{{ parent.fullName }}</td>
+          <td>{{ relationLabel(parent.relation) }}</td>
+          <td>{{ parent.phone || '—' }}</td>
+          <td>{{ parent.email || '—' }}</td>
+          <td class="link-cell">
+            <select [ngModel]="linkTarget[parent._id] || ''" (ngModelChange)="linkTarget[parent._id] = $event">
+              <option value="">اختر طالبًا</option>
+              @for (student of students(); track student._id) {
+                <option [value]="student._id">{{ student.fullName }}</option>
+              }
+            </select>
+            <button class="btn ghost" type="button" (click)="link(parent)">ربط</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5" class="muted">لا يوجد أولياء أمور بعد.</td></tr>
+      }
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>موافقة الرسائل</h2>
+  <p class="muted">
+    الرسائل النصية والواتساب لا تُرسل إلا بموافقة مسجلة. البريد لا يحتاج موافقة، وسحب الموافقة يوقف الرسائل الجديدة فقط.
+  </p>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>الطالب</th>
+        <th>SMS</th>
+        <th>واتساب</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (student of students(); track student._id) {
+        <tr>
+          <td>{{ student.fullName }}</td>
+          <td>
+            <label class="toggle">
+              <input type="checkbox" [checked]="hasConsent(student._id, 'sms')" (change)="toggleConsent(student, 'sms')" />
+              <span>{{ hasConsent(student._id, 'sms') ? 'مسموح' : 'غير مسموح' }}</span>
+            </label>
+          </td>
+          <td>
+            <label class="toggle">
+              <input type="checkbox" [checked]="hasConsent(student._id, 'whatsapp')" (change)="toggleConsent(student, 'whatsapp')" />
+              <span>{{ hasConsent(student._id, 'whatsapp') ? 'مسموح' : 'غير مسموح' }}</span>
+            </label>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="3" class="muted">لا يوجد طلاب.</td></tr>
+      }
+    </tbody>
+  </table>
+  @if (message()) {
+    <p class="message">{{ message() }}</p>
+  }
+</section>

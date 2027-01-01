@@ -16,6 +16,7 @@ import {
   getNotification,
   grantConsent,
   listNotifications,
+  listConsents,
   notificationStats,
   repairCentreNotifications,
   retryNotification,
@@ -58,6 +59,15 @@ notificationRouter.post(
   asyncHandler(async (req, res) => {
     const result = await createNotification(getTenant(req), req.body, getAuth(req).userId);
     res.status(result.created ? 201 : 200).json({ data: result.notification, meta: { created: result.created } });
+  }),
+);
+
+notificationRouter.get(
+  '/consents',
+  staff,
+  asyncHandler(async (req, res) => {
+    const studentId = typeof req.query.studentId === 'string' ? req.query.studentId : undefined;
+    res.json({ data: await listConsents(getTenant(req), studentId) });
   }),
 );
 

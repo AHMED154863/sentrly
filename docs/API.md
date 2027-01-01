@@ -79,6 +79,16 @@ PATCH /parents/:id
 `relation` إلزامي، و`phone` فريد داخل المركز. الطالب بيتربط بـ `parentId` في `POST/PATCH /students`،
 وولي أمر من مركز تاني بيرجع 404.
 
+`Parent.userId` (اختياري) بيربط سجل ولي الأمر بحساب دخول، وده اللي بيخلي ولي الأمر يشوف أبنائه:
+
+```
+GET /me/children        -> [{ id, fullName, studentCode, status }]   لولي الأمر بس
+GET /me/children/:id    -> نفس الشكل لطالب واحد، 404 لو مش تابع له
+```
+
+المسار مفيهوش id لولي الأمر: السيرفر بيروح من المستخدم المسجل لسجله، فمفيش حاجة في الطلب توسّع النتيجة.
+حساب ولي أمر من غير سجل مربوط بيرجع قائمة فاضية (حالة إعداد، مش خطأ).
+
 ## Notifications
 
 ```
@@ -89,6 +99,7 @@ POST /notifications/:id/retry    -> إعادة إرسال (409 ALREADY_SENT لو
 GET  /notifications/stats        -> byStatus و byChannel
 POST /notifications/outbox/repair -> { scanned, requeued, exhausted, skipped }
                                     إصلاح يدوي للإشعارات المعلقة، لمكز المستخدم بس
+GET  /notifications/consents     -> الموافقات النشطة (studentId, channel, grantedAt)
 POST /notifications/consents     { studentId, channel, note? }
 DELETE /notifications/consents/:studentId/:channel
 ```

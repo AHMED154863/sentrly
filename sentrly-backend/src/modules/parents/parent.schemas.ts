@@ -8,6 +8,7 @@ export const createParentSchema = z.object({
   phone: z.string().trim().min(6).max(30).optional(),
   email: z.string().trim().toLowerCase().email().optional(),
   relation: z.enum(PARENT_RELATIONS),
+  userId: objectId.optional(),
   notes: z.string().trim().max(300).optional(),
 });
 

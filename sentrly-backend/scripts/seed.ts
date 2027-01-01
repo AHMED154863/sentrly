@@ -22,6 +22,7 @@ import { FeeRecord } from '../src/modules/finance/fee-record.model';
 import { Payment } from '../src/modules/finance/payment.model';
 import { RefreshToken } from '../src/modules/auth/refresh-token.model';
 import { Teacher } from '../src/modules/teachers/teacher.model';
+import { Parent } from '../src/modules/parents/parent.model';
 import { Notification } from '../src/modules/notifications/notification.model';
 import { NotificationAttempt } from '../src/modules/notifications/notification-attempt.model';
 import { NotificationConsent } from '../src/modules/notifications/notification-consent.model';
@@ -63,6 +64,7 @@ async function clearDemoData(slug: string) {
     Grade.deleteMany({ centreId }),
     Subject.deleteMany({ centreId }),
     Teacher.deleteMany({ centreId }),
+    Parent.deleteMany({ centreId }),
     Notification.deleteMany({ centreId }),
     NotificationAttempt.deleteMany({ centreId }),
     NotificationConsent.deleteMany({ centreId }),
@@ -82,6 +84,7 @@ async function seedCentre(index: number) {
   const subject = await Subject.create({ centreId, name: 'رياضيات' });
 
   const staff: Array<{ role: Role; name: string; email: string }> = [
+    { role: 'parent', name: `ولي أمر - ${definition.name}`, email: `parent@${definition.slug}.test` },
     { role: 'centre_owner', name: `مالك ${definition.name}`, email: `owner@${definition.slug}.test` },
     { role: 'centre_admin', name: `مدير ${definition.name}`, email: `admin@${definition.slug}.test` },
     { role: 'accountant', name: `محاسب ${definition.name}`, email: `accountant@${definition.slug}.test` },
@@ -94,6 +97,7 @@ async function seedCentre(index: number) {
     staff.map((member) => ({ ...member, centreId, passwordHash, isActive: true })),
   );
   const owner = users[0];
+  const parentUser = users.find((user) => user.role === 'parent');
 
   const group = await Group.create({
     centreId,
@@ -120,6 +124,16 @@ async function seedCentre(index: number) {
   ]);
   await Group.updateOne({ _id: group._id }, { $set: { teacherId: teachers[0]._id } });
 
+  const parentRecord = await Parent.create({
+    centreId,
+    fullName: `ولي أمر ${definition.name}`,
+    relation: 'father',
+    phone: `0100000${index + 1}000`,
+    email: `guardian@${definition.slug}.test`,
+    // The parent login sees exactly one child: the one linked to this record.
+    userId: parentUser?._id,
+  });
+
   const startsAt = new Date(Date.now() - 30 * 60 * 1000);
   const session = await Session.create({
     centreId,
@@ -140,6 +154,7 @@ async function seedCentre(index: number) {
       gradeId: grade._id,
       status: 'active',
       qrTokenHash: sha256(qrToken),
+      ...(i === 1 ? { parentId: parentRecord._id } : {}),
     });
     students.push(student);
     await Enrollment.create({ centreId, groupId: group._id, studentId: student._id, status: 'active' });
@@ -274,6 +289,7 @@ async function main() {
     console.log(`  accountant@${definition.slug}.test / ${DEMO_PASSWORD}`);
     console.log(`  teacher@${definition.slug}.test / ${DEMO_PASSWORD}`);
     console.log(`  assistant@${definition.slug}.test / ${DEMO_PASSWORD}`);
+    console.log(`  parent@${definition.slug}.test / ${DEMO_PASSWORD}  (يرى أبناءه فقط)`);
   }
   console.log('\nكل مركز له طلابه ومجموعاته وحصصه ورسومه، ولا يرى بيانات المركز الآخر.\n');
 
