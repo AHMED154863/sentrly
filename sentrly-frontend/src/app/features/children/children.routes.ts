@@ -6,4 +6,9 @@ export const CHILDREN_ROUTES: Routes = [
     loadComponent: () => import('./children').then((m) => m.ChildrenPage),
     title: 'أبنائي — سنترلي',
   },
+  {
+    path: ':id',
+    loadComponent: () => import('./child-detail').then((m) => m.ChildDetailPage),
+    title: 'تفاصيل الابن — سنترلي',
+  },
 ];

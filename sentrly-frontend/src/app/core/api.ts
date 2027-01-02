@@ -12,6 +12,8 @@ import {
   NotificationItem,
   NotificationStats,
   Child,
+  ChildAttendance,
+  ChildFinance,
   Consent,
   Paged,
   Parent,
@@ -141,6 +143,18 @@ export class Api {
   revokeConsent(studentId: string, channel: 'sms' | 'whatsapp'): Observable<Consent> {
     return this.http
       .delete<ApiEnvelope<Consent>>(`${this.base}/notifications/consents/${studentId}/${channel}`)
+      .pipe(map((r) => r.data));
+  }
+
+  childAttendance(id: string): Observable<ChildAttendance> {
+    return this.http
+      .get<ApiEnvelope<ChildAttendance>>(`${this.base}/me/children/${id}/attendance`)
+      .pipe(map((r) => r.data));
+  }
+
+  childFinance(id: string): Observable<ChildFinance> {
+    return this.http
+      .get<ApiEnvelope<ChildFinance>>(`${this.base}/me/children/${id}/finance`)
       .pipe(map((r) => r.data));
   }
 

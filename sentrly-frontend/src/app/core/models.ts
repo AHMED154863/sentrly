@@ -139,6 +139,23 @@ export interface Child {
   status: 'active' | 'inactive' | 'archived';
 }
 
+export interface ChildAttendance {
+  summary: { present: number; late: number; absent: number; total: number };
+  rows: Array<{
+    id: string;
+    status: 'present' | 'late' | 'absent';
+    recordedAt: string;
+    source: 'online' | 'offline_sync';
+    sessionStartsAt: string | null;
+  }>;
+}
+
+export interface ChildFinance {
+  summary: { totalDue: number; totalPaid: number; remaining: number; inCredit: boolean };
+  fees: Array<{ id: string; period: string; netAmountDue: number; dueDate: string }>;
+  payments: Array<{ id: string; amount: number; method: 'cash' | 'bank_transfer' | 'other'; paidAt: string; reference: string | null }>;
+}
+
 export interface Consent {
   _id: string;
   studentId: string;

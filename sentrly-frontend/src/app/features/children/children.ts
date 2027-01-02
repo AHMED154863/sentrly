@@ -1,9 +1,11 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
 import { Child } from '../../core/models';
 
 @Component({
   selector: 'app-children',
+  imports: [RouterLink],
   templateUrl: './children.html',
   styleUrls: ['./children.scss'],
 })

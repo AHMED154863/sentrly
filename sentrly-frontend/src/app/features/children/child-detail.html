@@ -1,0 +1,95 @@
+<header class="page-head">
+  <div>
+    <h1>{{ child()?.fullName || 'تفاصيل الابن' }}</h1>
+    <p>حضور ابنك وملخّص المستحقات — للعرض فقط</p>
+  </div>
+  <a class="btn" routerLink="/children">رجوع لأبنائي</a>
+</header>
+
+@if (failed()) {
+  <section class="card">
+    <p class="muted">تعذّر تحميل البيانات. جرّب تحديث الصفحة.</p>
+  </section>
+}
+
+@if (attendance(); as data) {
+  <section class="card">
+    <h2>ملخّص الحضور</h2>
+    <div class="stats">
+      <div class="stat"><span>حضر</span><strong>{{ data.summary.present }}</strong></div>
+      <div class="stat"><span>اتأخر</span><strong>{{ data.summary.late }}</strong></div>
+      <div class="stat"><span>غاب</span><strong>{{ data.summary.absent }}</strong></div>
+      <div class="stat"><span>إجمالي الحصص</span><strong>{{ data.summary.total }}</strong></div>
+    </div>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>الحصة</th>
+          <th>الحالة</th>
+          <th>اتسجل</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of data.rows; track row.id) {
+          <tr>
+            <td>{{ date(row.sessionStartsAt) }}</td>
+            <td><span class="pill" [class]="row.status">{{ statusLabel(row.status) }}</span></td>
+            <td>{{ date(row.recordedAt) }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="3" class="muted">مفيش حضور مسجل لحد دلوقتي.</td></tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}
+
+@if (finance(); as money) {
+  <section class="card">
+    <h2>المستحقات</h2>
+    <div class="stats">
+      <div class="stat"><span>المطلوب</span><strong>{{ egp(money.summary.totalDue) }} ج.م</strong></div>
+      <div class="stat"><span>المدفوع</span><strong>{{ egp(money.summary.totalPaid) }} ج.م</strong></div>
+      <div class="stat">
+        <span>{{ money.summary.inCredit ? 'رصيد لصالحكم' : 'المتبقي' }}</span>
+        <strong>{{ egp(money.summary.remaining) }} ج.م</strong>
+      </div>
+    </div>
+
+    <h3>الرسوم</h3>
+    <table class="table">
+      <thead>
+        <tr><th>الشهر</th><th>المطلوب</th><th>الاستحقاق</th></tr>
+      </thead>
+      <tbody>
+        @for (fee of money.fees; track fee.id) {
+          <tr>
+            <td>{{ fee.period }}</td>
+            <td>{{ egp(fee.netAmountDue) }} ج.م</td>
+            <td>{{ date(fee.dueDate) }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="3" class="muted">مفيش رسوم مسجلة.</td></tr>
+        }
+      </tbody>
+    </table>
+
+    <h3>المدفوعات</h3>
+    <table class="table">
+      <thead>
+        <tr><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th></tr>
+      </thead>
+      <tbody>
+        @for (payment of money.payments; track payment.id) {
+          <tr>
+            <td>{{ date(payment.paidAt) }}</td>
+            <td>{{ egp(payment.amount) }} ج.م</td>
+            <td>{{ methodLabel(payment.method) }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="3" class="muted">مفيش مدفوعات مسجلة.</td></tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}

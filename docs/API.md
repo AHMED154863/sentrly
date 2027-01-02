@@ -89,6 +89,17 @@ GET /me/children/:id    -> نفس الشكل لطالب واحد، 404 لو مش
 المسار مفيهوش id لولي الأمر: السيرفر بيروح من المستخدم المسجل لسجله، فمفيش حاجة في الطلب توسّع النتيجة.
 حساب ولي أمر من غير سجل مربوط بيرجع قائمة فاضية (حالة إعداد، مش خطأ).
 
+```
+GET /me/children/:id/attendance  -> { summary: { present, late, absent, total },
+                                      rows: [{ id, status, recordedAt, source, sessionStartsAt }] }
+GET /me/children/:id/finance     -> { summary: { totalDue, totalPaid, remaining, inCredit },
+                                      fees: [{ id, period, netAmountDue, dueDate }],
+                                      payments: [{ id, amount, method, paidAt, reference }] }
+```
+
+الملخّص بيتحسب على كل تاريخ الطالب مش على الصفحة المرجعة (30 سطر حضور، 24 رسمة، 20 دفعة).
+كل المبالغ بالقرش، والرصيد السالب معناه `inCredit: true` (دفع أكتر من المطلوب).
+
 ## Notifications
 
 ```

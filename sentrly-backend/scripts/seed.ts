@@ -182,17 +182,22 @@ async function seedCentre(index: number) {
     }
   }
 
-  await Attendance.create({
-    centreId,
-    studentId: students[1]._id,
-    sessionId: session._id,
-    status: 'present',
-    scannedAt: startsAt,
-    recordedAt: new Date(),
-    source: 'online',
-    idempotencyKey: `attendance:${session._id.toString()}:${students[1]._id.toString()}`,
-    createdBy: owner._id,
-  });
+  // One row per student with a different status, so every screen that shows
+  // attendance has something real to show, including the parent's own child.
+  const statuses = ['present', 'late', 'absent'] as const;
+  await Attendance.create(
+    students.map((student, position) => ({
+      centreId,
+      studentId: student._id,
+      sessionId: session._id,
+      status: statuses[position],
+      scannedAt: statuses[position] === 'absent' ? null : startsAt,
+      recordedAt: new Date(),
+      source: 'online',
+      idempotencyKey: `attendance:${session._id.toString()}:${student._id.toString()}`,
+      createdBy: owner._id,
+    })),
+  );
 
   // Demo notification log: one delivered, one waiting, one failed with its attempts.
   await NotificationConsent.create([
